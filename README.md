@@ -77,7 +77,7 @@ Sello sustituye la antigua copia en Google Drive por una sincronización directa
 
 ## Primeros pasos
 
-1. Descarga la última versión desde <a href="https://github.com/Cicker21/Sello/releases">Releases</a>.
+1. Descarga el instalador (`SelloSetup-<versión>-x64.exe`) desde <a href="https://github.com/Cicker21/Sello/releases">Releases</a> y ejecútalo. Se instala para todos los usuarios del equipo, así que pedirá permisos de administrador una vez. Como el instalador no está firmado, Windows puede mostrar «Windows protegió tu PC»: pulsa «Más información» → «Ejecutar de todas formas».
 2. Al abrir Sello por primera vez, crea una bóveda nueva: elige tu contraseña maestra y define las columnas desde cero o importando un CSV.
 3. Pulsa «Ayuda» (abajo a la izquierda de la ventana principal) para ver la guía completa.
 
@@ -98,8 +98,10 @@ Si tienes alguna duda, abre una pregunta (Question) en la sección <a href="http
 
 ## Requisitos
 
-- Windows 10 (versión 1809) o posterior, en x64, x86 o ARM64.
-- Los datos se guardan en un único archivo, `sello.db`, dentro de la carpeta de datos locales de la aplicación (`%LOCALAPPDATA%\Sello`; si la instalas como paquete, Windows lo ubica dentro de `%LOCALAPPDATA%\Packages`). Haz copia de ese archivo si quieres un respaldo manual.
+- Windows 10 (versión 1809) o posterior, de 64 bits (`x64`) o 32 bits (`x86`). En equipos ARM64 con Windows 11 funciona el instalador `x64` mediante emulación.
+- No hace falta instalar nada más: el instalador incluye .NET y el Windows App SDK.
+- Los datos se guardan en un único archivo, `%LOCALAPPDATA%\Sello\sello.db`, separado de cada usuario de Windows. Haz copia de ese archivo si quieres un respaldo manual. Desinstalar Sello no lo borra.
+- El instalador añade una regla al Firewall de Windows (solo redes privadas) para que la sincronización pueda recibir conexiones; al desinstalar se quita.
 
 
 
@@ -110,7 +112,45 @@ Si tienes alguna duda, abre una pregunta (Question) en la sección <a href="http
 | `C#/` | Aplicación de escritorio para Windows (WinUI 3, .NET 8) |
 | `Android/` | Aplicación para Android (.NET MAUI), en desarrollo |
 
-Para compilar la versión de escritorio necesitas Visual Studio 2022 o posterior con la carga de trabajo de desarrollo de aplicaciones de Windows (Windows App SDK). Abre `C#/Sello.slnx`.
+
+
+## Compilar y generar el instalador
+
+### Requisitos
+
+| Herramienta | Para qué | Cómo obtenerla |
+| --- | --- | --- |
+| Windows 10 / 11 | Compilar una app WinUI 3 | — |
+| [.NET SDK](https://dotnet.microsoft.com/download) 8 o posterior | Compilar Sello | `winget install Microsoft.DotNet.SDK.8` |
+| [Inno Setup 6](https://jrsoftware.org/isinfo.php) | Generar el instalador | `winget install JRSoftware.InnoSetup` |
+| Visual Studio 2022 o posterior *(opcional)* | Editar, depurar y publicar con botones | Carga de trabajo «Desarrollo de aplicaciones de WinUI» |
+| Conexión a internet la primera vez | Descargar los paquetes NuGet (públicos) | — |
+
+Con el .NET SDK basta para compilar y generar el instalador desde la terminal; Visual Studio solo hace falta para trabajar con la interfaz.
+
+### Generar el instalador
+
+En Visual Studio: abre `C#/Sello.slnx`, clic derecho en el proyecto → **Publicar** → perfil **Instalador-x64** → Publicar.
+
+O desde la terminal, en la carpeta `C#/`:
+
+```powershell
+dotnet publish Sello.csproj -p:PublishProfile=Instalador-x64   # 64 bits
+dotnet publish Sello.csproj -p:PublishProfile=Instalador-x86   # 32 bits
+```
+
+El resultado es un único archivo con toda la aplicación dentro, listo para subir a Releases:
+
+- `C#/bin/Instalador/win-x64/SelloSetup-<versión>-x64.exe`
+- `C#/bin/Instalador/win-x86/SelloSetup-<versión>-x86.exe`
+
+### Nueva versión
+
+1. Cambia el número de versión en `C#/Sello.csproj` (`<Version>`) y en `C#/Package.appxmanifest` (`Version`), con el mismo número.
+2. Genera el instalador.
+3. Crea una release en GitHub con la etiqueta `v<versión>` (por ejemplo `v2.0.1`) y adjunta el instalador. Sello compara su versión con la última release para avisar de actualizaciones.
+
+El script del instalador es `C#/Instalador/Sello.iss`.
 
 
 

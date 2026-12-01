@@ -104,6 +104,7 @@ BenchmarkDotNet.Artifacts/
 # OJO: Properties/PublishProfiles/*.pubxml SÍ se versionan,
 #      Sello.csproj los referencia (win-$(Platform).pubxml).
 publish/
+dist/
 AppPackages/
 BundleArtifacts/
 Package.StoreAssociation.xml

@@ -6,8 +6,12 @@
     <RootNamespace>Sello</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Sello.ico</ApplicationIcon>
+    <!-- Versión de la build portable. Mantenerla igual que Version en Package.appxmanifest -->
+    <Version>2.0.0</Version>
     <Platforms>x86;x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <!-- Perfil por defecto (plantilla WinUI): da el RuntimeIdentifier y .NET autocontenido a toda
+         compilación (F5, MSIX). La versión portable se publica con Portable-x64 / Portable-x86. -->
     <PublishProfile>win-$(Platform).pubxml</PublishProfile>
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
@@ -53,8 +57,12 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
-    <PackageReference Include="WinUI.TableView" Version="1.5.2" />
+    <!-- Solo los componentes del Windows App SDK que usa Sello. El paquete completo
+         (Microsoft.WindowsAppSDK) añade además AI, ML, Search y Widgets: ~70 MB de DLL
+         (onnxruntime, DirectML, Windows.AI.*...) que la app no usa. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.0" />
   </ItemGroup>
   <ItemGroup>
     <Page Update="Inicio.xaml">
@@ -77,6 +85,62 @@
     <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">True</PublishReadyToRun>
     <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
     <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">True</PublishTrimmed>
-    <DefaultLanguage>es</DefaultLanguage>
+    <!-- es-ES y no "es": los recursos de WinUI van por región (es-ES, es-MX...) y con "es" no
+         coincide ninguno (aviso PRI257) -->
+    <DefaultLanguage>es-ES</DefaultLanguage>
+    <!-- Idiomas de los textos propios de WinUI (menú Cortar/Copiar/Pegar, accesibilidad...).
+         WinUI trae ~87 carpetas de idioma; solo se copian estas. en-US se conserva siempre:
+         es el idioma de reserva de Windows si el del usuario no está, así nunca salen vacíos. -->
+    <IdiomasWinUI>es-ES;en-US</IdiomasWinUI>
   </PropertyGroup>
+
+  <!-- Quita los .mui de WinUI de los idiomas que no están en IdiomasWinUI. Solo afecta a la versión
+       portable (WindowsAppSDKSelfContained): en el MSIX esos archivos van en el runtime compartido.
+       El Windows App SDK los añade como <None Link="es-ES\xxx.mui"> en el target de abajo. -->
+  <Target Name="QuitarIdiomasWinUI" AfterTargets="AddMicrosoftWindowsAppSDKPayloadFilesFromComponents" Condition="'$(IdiomasWinUI)' != ''">
+    <ItemGroup>
+      <_MuiWinUI Include="@(None)" Condition="'%(None.Extension)' == '.mui'" />
+      <_MuiWinUI>
+        <Idioma>$([System.IO.Path]::GetDirectoryName('%(_MuiWinUI.Link)').ToLowerInvariant())</Idioma>
+      </_MuiWinUI>
+      <_MuiSobrante Include="@(_MuiWinUI)" Condition="!$([System.String]::Copy(';$(IdiomasWinUI.ToLowerInvariant());').Contains(';%(Idioma);'))" />
+      <None Remove="@(_MuiSobrante)" />
+      <_MuiWinUI Remove="@(_MuiWinUI)" />
+      <_MuiSobrante Remove="@(_MuiSobrante)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- ═════════════ Instalador (Inno Setup) ═════════════
+       Los perfiles Instalador-x64 / Instalador-x86 publican la app en obj\Instalador\<arch>\app\
+       (material intermedio) y, después, estos targets generan con Instalador\Sello.iss un único
+       archivo, $(CarpetaInstalador)SelloSetup-<versión>-<arch>.exe, con toda la app dentro.
+       Requiere Inno Setup 6 en el equipo que genera el instalador: winget install JRSoftware.InnoSetup -->
+  <!-- (Se calculan dentro de los targets: el perfil .pubxml se importa después del cuerpo del proyecto) -->
+  <Target Name="RutasInstalador">
+    <PropertyGroup>
+      <_CarpetaPublicacion>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(PublishDir)'))).TrimEnd('\'))</_CarpetaPublicacion>
+      <_CarpetaInstalador>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(CarpetaInstalador)'))).TrimEnd('\'))</_CarpetaInstalador>
+    </PropertyGroup>
+  </Target>
+
+  <!-- Vacía "app\" antes de publicar: lo que quede de publicaciones anteriores acabaría dentro del
+       instalador. Solo actúa si la carpeta se llama "app" (salvaguarda). -->
+  <Target Name="LimpiarPublicacionInstalador" BeforeTargets="PrepareForPublish" DependsOnTargets="RutasInstalador"
+          Condition="'$(CrearInstalador)' == 'true'">
+    <RemoveDir Directories="$(_CarpetaPublicacion)" Condition="$(_CarpetaPublicacion.EndsWith('\app'))" />
+  </Target>
+
+  <Target Name="CrearInstalador" AfterTargets="Publish" DependsOnTargets="RutasInstalador" Condition="'$(CrearInstalador)' == 'true'">
+    <PropertyGroup>
+      <_Iscc Condition="Exists('$(LOCALAPPDATA)\Programs\Inno Setup 6\ISCC.exe')">$(LOCALAPPDATA)\Programs\Inno Setup 6\ISCC.exe</_Iscc>
+      <_Iscc Condition="'$(_Iscc)' == '' and Exists('$(ProgramFiles)\Inno Setup 6\ISCC.exe')">$(ProgramFiles)\Inno Setup 6\ISCC.exe</_Iscc>
+      <_Iscc Condition="'$(_Iscc)' == '' and Exists('$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe')">$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe</_Iscc>
+      <_ArqInstalador>$(Platform.ToLowerInvariant())</_ArqInstalador>
+    </PropertyGroup>
+    <Error Condition="'$(_Iscc)' == ''"
+           Text="No se encuentra Inno Setup 6 (ISCC.exe). Instálalo con: winget install JRSoftware.InnoSetup" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)\Instalador"
+          Command="&quot;$(_Iscc)&quot; /Q &quot;/DAppVersion=$(Version)&quot; &quot;/DArch=$(_ArqInstalador)&quot; &quot;/DSourceDir=$(_CarpetaPublicacion)&quot; &quot;/DOutputDir=$(_CarpetaInstalador)&quot; Sello.iss" />
+    <Message Importance="high" Text="Instalador de Sello: $(_CarpetaInstalador)\SelloSetup-$(Version)-$(_ArqInstalador).exe" />
+  </Target>
 </Project>

@@ -13,9 +13,24 @@ namespace Sello
 {
     public sealed partial class Inicio : Window
     {
-        // Versión instalada desde el manifiesto
-        public static readonly string Version =
-            $"{Package.Current.Id.Version.Major}.{Package.Current.Id.Version.Minor}.{Package.Current.Id.Version.Build}";
+        // Versión instalada: la del manifiesto si la app está empaquetada (MSIX),
+        // o la del ensamblado (<Version> en Sello.csproj) si es la versión portable.
+        public static readonly string Version = LeerVersion();
+
+        private static string LeerVersion()
+        {
+            try
+            {
+                var v = Package.Current.Id.Version;
+                return $"{v.Major}.{v.Minor}.{v.Build}";
+            }
+            catch (InvalidOperationException)
+            {
+                // Sin identidad de paquete (portable): Package.Current no existe
+                var v = typeof(Inicio).Assembly.GetName().Version ?? new System.Version(0, 0, 0);
+                return $"{v.Major}.{v.Minor}.{v.Build}";
+            }
+        }
 
         // Cliente HTTP reutilizable
         private static readonly HttpClient client = new HttpClient();
