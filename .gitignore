@@ -1,0 +1,177 @@
+# =====================================================================
+#  Sello - .gitignore del repositorio
+#  - C#/       App de escritorio WinUI 3 (.NET 8, empaquetado MSIX)
+#  - Android/  App móvil (.NET MAUI hoy; preparado también para
+#              Android Studio / Gradle por si cambia la estructura)
+# =====================================================================
+
+
+# ---------------------------------------------------------------------
+#  Sistema operativo
+# ---------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*~
+~$*
+*.swp
+*.tmp
+
+
+# ---------------------------------------------------------------------
+#  Editores e IDEs
+# ---------------------------------------------------------------------
+# Visual Studio (incluye CopilotSnapshots, FileContentIndex, cachés...)
+.vs/
+
+# VS Code: se ignora todo salvo la configuración compartible
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# JetBrains: Android Studio / IntelliJ / Rider
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# ReSharper / Local History
+_ReSharper*/
+*.DotSettings.user
+.localhistory/
+
+
+# =====================================================================
+#  .NET / Visual Studio  (C# WinUI y Android MAUI)
+# =====================================================================
+
+# Ficheros de usuario (Sello.csproj.user, *.suo...)
+*.user
+*.suo
+*.rsuser
+*.userprefs
+*.userosscache
+*.sln.docstates
+
+# Resultados de compilación
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+*.binlog
+*.log
+
+# Código generado por WinUI / XAML
+Generated\ Files/
+
+# NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+.nuget/
+
+# Tests y cobertura
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+BenchmarkDotNet.Artifacts/
+
+# Publicación y paquetes MSIX
+# OJO: Properties/PublishProfiles/*.pubxml SÍ se versionan,
+#      Sello.csproj los referencia (win-$(Platform).pubxml).
+publish/
+AppPackages/
+BundleArtifacts/
+Package.StoreAssociation.xml
+_pkginfo.txt
+*.appx
+*.appxbundle
+*.appxupload
+*.msix
+*.msixbundle
+*.msixupload
+
+# Certificados de firma (nunca al repositorio)
+*.pfx
+*.p12
+*.snk
+
+
+# =====================================================================
+#  Android  (MAUI + Android Studio / Gradle nativo)
+# =====================================================================
+
+# Gradle
+.gradle/
+build/
+gradle-app.setting
+!gradle/wrapper/gradle-wrapper.jar
+
+# Configuración local (ruta del SDK, etc.)
+local.properties
+
+# Kotlin
+.kotlin/
+
+# Compilación nativa (NDK / CMake)
+.externalNativeBuild/
+.cxx/
+
+# Artefactos generados
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+captures/
+.navigation/
+output-metadata.json
+
+# Lint
+lint/intermediates/
+lint/generated/
+lint/outputs/
+lint/tmp/
+
+# Firma de la app (claves y contraseñas)
+*.jks
+*.keystore
+keystore.properties
+
+# Firebase: descomenta si no quieres versionar la configuración
+# google-services.json
+
+
+# =====================================================================
+#  Datos locales de Sello  (contienen contraseñas: NUNCA subir)
+# =====================================================================
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+C#/pawd.csv

@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Sello.Main"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Sello"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Sello">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="Raiz">
+        <Grid.Resources>
+            <!-- Botón de la barra lateral: ancho completo, icono + texto alineados a la izquierda -->
+            <Style x:Key="BotonMenu" TargetType="Button">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="Padding" Value="12,8"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+            </Style>
+            <Style x:Key="TituloGrupo" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Opacity" Value="0.6"/>
+                <Setter Property="Margin" Value="12,14,0,4"/>
+            </Style>
+        </Grid.Resources>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="ColumnaMenu" Width="230"/>
+            <ColumnDefinition x:Name="ColumnaContenido" Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- BARRA LATERAL -->
+        <Border
+            x:Name="BarraLateral"
+            Grid.Column="0"
+            Background="#CC202020"
+            Padding="12,12,12,16">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Título + flecha para ocultar el panel (vive dentro del panel) -->
+                <Grid Grid.Row="0" Margin="12,4,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="SELLO" FontSize="26" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <Button
+                        x:Name="OcultarPanelBtn"
+                        Grid.Column="1"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="8"
+                        Click="OcultarPanel_Click"
+                        ToolTipService.ToolTip="Ocultar panel">
+                        <FontIcon Glyph="&#xE76B;" FontSize="14"/>
+                    </Button>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="ENTRADAS" Style="{StaticResource TituloGrupo}"/>
+                        <Button x:Name="VerEntradasBtn" Style="{StaticResource BotonMenu}" Click="VerEntradas_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE8FD;" FontSize="16"/>
+                                <TextBlock Text="Ver entradas"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="AñadirBtn" Style="{StaticResource BotonMenu}" Click="Añadir_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE710;" FontSize="16"/>
+                                <TextBlock Text="Añadir"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BorrarBtn" Style="{StaticResource BotonMenu}" Click="Borrar_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE74D;" FontSize="16"/>
+                                <TextBlock Text="Borrar"/>
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Text="BASE DE DATOS" Style="{StaticResource TituloGrupo}"/>
+                        <Button x:Name="ModificarBtn" Style="{StaticResource BotonMenu}" Click="Modificar_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE70F;" FontSize="16"/>
+                                <TextBlock Text="Modificar estructura"/>
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Text="HERRAMIENTAS" Style="{StaticResource TituloGrupo}"/>
+                        <Button x:Name="GeneradorBtn" Style="{StaticResource BotonMenu}" Click="Generador_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE8D7;" FontSize="16"/>
+                                <TextBlock Text="Generar contraseñas"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="SincronizacionBtn" Style="{StaticResource BotonMenu}" Click="Sincronizacion_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE895;" FontSize="16"/>
+                                <TextBlock Text="Sincronización"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="AjustesBtn" Style="{StaticResource BotonMenu}" Click="Ajustes_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="&#xE713;" FontSize="16"/>
+                                <TextBlock Text="Ajustes"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Abajo del todo: ayuda y bloquear -->
+                <StackPanel Grid.Row="2" Spacing="2">
+                    <Button Style="{StaticResource BotonMenu}" Click="Ayuda_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE897;" FontSize="16"/>
+                            <TextBlock Text="Ayuda"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource BotonMenu}" Click="Bloquear_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon Glyph="&#xE72E;" FontSize="16"/>
+                            <TextBlock Text="Bloquear"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <Grid Grid.Column="1" Padding="28,16,28,20" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Flecha para mostrar el panel (solo cuando está oculto) + título · buscador al otro lado -->
+            <Grid Grid.Row="0" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button
+                        x:Name="MostrarPanelBtn"
+                        Visibility="Collapsed"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="8"
+                        VerticalAlignment="Center"
+                        Click="MostrarPanel_Click"
+                        ToolTipService.ToolTip="Mostrar panel">
+                        <FontIcon Glyph="&#xE76C;" FontSize="14"/>
+                    </Button>
+                    <TextBlock x:Name="TituloT" Text="Entradas" FontSize="30" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ContadorT" VerticalAlignment="Center" Opacity="0.6" Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <AutoSuggestBox
+                    x:Name="BuscadorASB"
+                    Grid.Column="1"
+                    Width="300"
+                    VerticalAlignment="Center"
+                    PlaceholderText="Buscar en las entradas"
+                    QueryIcon="Find"
+                    TextChanged="Buscador_TextChanged"/>
+            </Grid>
+
+            <InfoBar x:Name="MensajeIB" Grid.Row="1" IsOpen="False" IsClosable="True"/>
+
+            <!-- PÁGINAS (solo una visible) -->
+            <Grid Grid.Row="2">
+                <!-- Entradas -->
+                <Border x:Name="PaginaEntradas" CornerRadius="6" BorderThickness="1" BorderBrush="#33FFFFFF">
+                    <Grid>
+                        <ScrollViewer
+                            HorizontalScrollBarVisibility="Auto"
+                            HorizontalScrollMode="Enabled"
+                            VerticalScrollBarVisibility="Disabled"
+                            VerticalScrollMode="Disabled">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid x:Name="CabeceraTabla" Grid.Row="0" ColumnSpacing="1"/>
+
+                                <ListView
+                                    x:Name="TablaLV"
+                                    Grid.Row="1"
+                                    SelectionMode="Single">
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Margin" Value="0"/>
+                                            <Setter Property="MinHeight" Value="36"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                </ListView>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <TextBlock
+                            x:Name="VacioT"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Opacity="0.6"
+                            Visibility="Collapsed"/>
+                    </Grid>
+                </Border>
+
+                <local:GeneradorVista x:Name="PaginaGenerador" Visibility="Collapsed"/>
+                <local:SincronizacionVista x:Name="PaginaSincronizacion" Visibility="Collapsed"/>
+                <local:AjustesVista x:Name="PaginaAjustes" Visibility="Collapsed"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

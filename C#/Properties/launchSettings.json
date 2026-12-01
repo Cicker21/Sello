@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Sello (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Sello (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

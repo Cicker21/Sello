@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Sello.Generator"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Sello"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Sello · Nueva base de datos">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="Raiz" Background="#FF202020" Padding="24,16,24,16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- CABECERA -->
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="Nueva base de datos" FontSize="24" FontWeight="Bold"/>
+            <TextBlock
+                Text="No hay ninguna base de datos. Define sus columnas (o impórtalas desde un CSV) y confirma la contraseña maestra."
+                TextWrapping="Wrap"
+                Opacity="0.75"/>
+        </StackPanel>
+
+        <!-- CONFIRMAR CONTRASEÑA -->
+        <PasswordBox
+            x:Name="ConfirmarTF"
+            Grid.Row="1"
+            Header="Confirmar contraseña"
+            PlaceholderText="Repite la contraseña introducida"
+            PasswordRevealMode="Peek"
+            MaxWidth="360"
+            HorizontalAlignment="Left"/>
+
+        <!-- BARRA DE ACCIONES -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+            <Button x:Name="AñadirColumnaBtn" Content="Añadir columna" Click="AñadirColumna_Click"/>
+            <Button x:Name="AñadirIdBtn" Content="Añadir ID" Click="AñadirId_Click"
+                    ToolTipService.ToolTip="Columna única y autoincremental"/>
+            <Button x:Name="ImportarBtn" Content="Importar CSV…" Click="ImportarCsv_Click"/>
+            <Button x:Name="PrevisualizarBtn" Content="Previsualizar" Click="Previsualizar_Click"/>
+        </StackPanel>
+
+        <!-- ESTADO DEL CSV -->
+        <Grid x:Name="EstadoCsv" Grid.Row="3" Visibility="Collapsed" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="EstadoCsvT" VerticalAlignment="Center" Opacity="0.85"/>
+            <HyperlinkButton Grid.Column="1" Content="Quitar CSV" Click="QuitarCsv_Click" Padding="4,0"/>
+        </Grid>
+
+        <!-- LISTA DE COLUMNAS -->
+        <local:EditorColumnas x:Name="Editor" Grid.Row="4"/>
+
+        <!-- ERRORES -->
+        <InfoBar
+            x:Name="ErrorIB"
+            Grid.Row="5"
+            Severity="Error"
+            IsOpen="False"
+            IsClosable="True"
+            Title="No se puede crear la base de datos"/>
+
+        <!-- BOTONES FINALES -->
+        <Grid Grid.Row="6" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ProgressRing x:Name="CargandoPR" Grid.Column="1" IsActive="False" Width="20" Height="20"/>
+            <Button x:Name="CancelarBtn" Grid.Column="2" Content="Cancelar" Click="Cancelar_Click"/>
+            <Button x:Name="CrearBtn" Grid.Column="3" Content="Crear base de datos"
+                    Style="{StaticResource AccentButtonStyle}" Click="Crear_Click"/>
+        </Grid>
+    </Grid>
+</Window>
