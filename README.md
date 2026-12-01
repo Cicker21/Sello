@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="C#/Assets/Square44x44Logo.targetsize-256.png" alt="Logo de Sello" width="110" height="110">
+<img src="C%23/Assets/Square44x44Logo.targetsize-256.png" alt="Logo de Sello" width="110" height="110">
 
 <h3 align="center">Cicker Sello</h3>
 
